@@ -1,0 +1,30 @@
+name: Update blocklist
+
+on:
+  push:
+    paths:
+      - 'source/**'
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+      - name: Run update script
+        run: |
+          python scripts/update_blocklist.py
+      - name: Commit and push changes
+        uses: EndBug/add-and-commit@v9
+        with:
+          author_name: 'github-actions[bot]'
+          author_email: '41898282+github-actions[bot]@users.noreply.github.com'
+          message: 'chore: update blocklist from source/domains.txt'
+          add: 'malicious-domains-blocklist.txt'
+          push: true

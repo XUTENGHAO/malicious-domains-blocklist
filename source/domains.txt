@@ -1,0 +1,6 @@
+# Put one domain per line, no || or ^ placeholders
+# Examples:
+sparkpool.com
+example.com
+www.testsite.cn
+# Lines starting with # are ignored

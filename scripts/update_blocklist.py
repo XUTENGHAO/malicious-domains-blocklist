@@ -1,7 +1,8 @@
+import os
 import re
 from urllib.parse import urlparse
 
-SRC = 'source/domains.txt'
+SRC_DIR = 'source'
 TARGET = 'malicious-domains-blocklist.txt'
 
 
@@ -30,12 +31,25 @@ def normalize(domain):
 
 
 def read_source():
-    try:
-        with open(SRC, 'r', encoding='utf-8') as f:
-            lines = [normalize(l) for l in f]
-            return {l for l in lines if l}
-    except FileNotFoundError:
-        return set()
+    domains = set()
+    if not os.path.isdir(SRC_DIR):
+        return domains
+
+    for root, _, files in os.walk(SRC_DIR):
+        for name in sorted(files):
+            if name.startswith('.'):
+                continue
+            path = os.path.join(root, name)
+            try:
+                with open(path, 'r', encoding='utf-8') as f:
+                    for line in f:
+                        normalized = normalize(line)
+                        if normalized:
+                            domains.add(normalized)
+            except (FileNotFoundError, PermissionError, UnicodeDecodeError):
+                continue
+
+    return domains
 
 
 def read_target():
@@ -53,7 +67,6 @@ def read_target():
                         existing.add(m.group(1).lower())
         return header, existing
     except FileNotFoundError:
-        # create default header if missing
         header = [
             '! Title: Malicious Domains Blocklist',
             '! Description: Blocks known malicious, phishing, scam, malware, and suspicious domains.',
